@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "a420b514-4b20-4c11-bf81-9877d03f50de",
+    "name": "Scrunchee NFO Manager",
+    "description": "A Jellyfin admin tool for keeping a library's NFO files complete and correct. It is a companion to the Scrunchee app and works without it. Tagging: map a folder to one or more tags and add or remove them on every item under it, in Jellyfin and in each item's NFO file. NFO Inspector: read and edit any movie, series or episode NFO, checked as valid XML before it is saved. Enrichment: fill missing fields (or replace them) in movie and series NFOs from TMDB, and add TMDB keywords as tags. Artwork: pull fresh posters, fanart and season posters from TMDB and shrink image files toward a poster target and a fanart target with Jellyfin's own image encoder. Each tool runs from a saved folder mapping, on a Scheduled Tasks trigger, or automatically for newly added items; enrichment and artwork can also run once on one title.",
+    "overview": "Tags by folder, keeps NFO files in sync, fills missing details and artwork from TMDB",
+    "owner": "scrunchee",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/migingermohawk/jf-scrunchee-nfo-manager/main/icon.png",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "First public release.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/migingermohawk/jf-scrunchee-nfo-manager/releases/download/v1.0.0.0/scrunchnfomanager_1.0.0.0.zip",
+        "checksum": "b79128f87f628dccd7edbfbf6cfafee8",
+        "timestamp": "2026-12-28T23:40:21Z"
+      }
+    ]
+  }
+]

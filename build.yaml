@@ -1,0 +1,37 @@
+---
+name: "Scrunchee NFO Manager"
+guid: "a420b514-4b20-4c11-bf81-9877d03f50de"
+version: "1.0.0.0"
+targetAbi: "10.11.0.0"
+framework: "net9.0"
+overview: "Tags by folder, keeps NFO files in sync, fills missing details and artwork from TMDB"
+description: >
+  A Jellyfin admin tool for keeping a library's NFO files complete and
+  correct. It is a companion to the Scrunchee app and works without it.
+  Tagging: map a folder to one or more tags and add or remove
+  them on every item under it, in Jellyfin and in each item's NFO file.
+  NFO Inspector: read and edit any movie, series or episode NFO, checked
+  as valid XML before it is saved. Enrichment: fill missing fields (or
+  replace them) in movie and series NFOs from TMDB, and add TMDB keywords
+  as tags. Artwork: pull fresh posters, fanart and season posters from
+  TMDB and shrink image files toward a poster target and a fanart target
+  with Jellyfin's own image encoder. Each tool runs from a saved folder
+  mapping, on a Scheduled Tasks trigger, or automatically for newly added
+  items; enrichment and artwork can also run once on one title.
+category: "General"
+owner: "scrunchee"
+artifacts:
+- "Jellyfin.Plugin.ScrunchNfoManager.dll"
+changelog: >
+  1.0.4.0: How long each run took, including stopped and failed runs; an
+  About page; each date in Recent runs shown once.
+
+  1.0.3.0: Progress you can follow during a run; artwork runs and
+  replacing details ask first; details and posters follow the server's
+  language; scheduled runs skip unchanged titles.
+
+  1.0.2.0: A new settings page in Jellyfin's own style; separate poster
+  and fanart targets; one-title runs; NFOs named after the video file are
+  found; safer writes; artwork runs leave photos and home videos alone.
+
+  1.0.0.0: First public release.

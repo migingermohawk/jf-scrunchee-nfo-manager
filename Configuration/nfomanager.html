@@ -1,0 +1,357 @@
+<div id="scrunchNfoManagerConfigPage" data-role="page"
+    class="page type-interior pluginConfigurationPage nfoPage" data-controller="__plugin/scrunchnfomanagerjs">
+    <div data-role="content">
+        <div class="content-primary">
+
+            <!-- Layout only. Colours come from Jellyfin's own classes (paperList,
+                 listItem, navMenuOption, dialog, emby-input, infoBanner, ...), so
+                 the page follows the dashboard theme, light ones included. -->
+            <style>
+                .nfoPage .nfoTop { display: flex; align-items: center; gap: 1em; margin: 0 0 1em; }
+                .nfoPage .nfoTop h2 { margin: 0; flex-grow: 1; }
+                .nfoPage .nfoMenuButton { display: none; margin: 0; }
+                .nfoPage .nfoWrap { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 2em; align-items: start; }
+                .nfoPage .nfoSide { display: flex; flex-direction: column; }
+                .nfoPage .nfoSide .navMenuOption { padding: 0.7em 1em; gap: 1em; border: 0; border-radius: 0.2em !important; background: none; font: inherit; text-align: left; margin: 0; cursor: pointer; }
+                .nfoPage .nfoMain { max-width: 54em; min-width: 0; }
+                .nfoPage .nfoAreaHeader { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; margin-bottom: 0.3em; }
+                .nfoPage .nfoAreaHeader h2 { margin: 0; flex-grow: 1; }
+                .nfoPage .nfoAreaHeader .emby-button { margin: 0; }
+                .nfoPage .nfoAreaButtons { display: flex; gap: 0.6em; flex-wrap: wrap; }
+                .nfoPage .nfoOneResult { margin: 0 0 1.5em; }
+                .nfoPage .nfoOneResult p { margin: 0.25em 0; }
+                .nfoPage .nfoIntro { margin: 0 0 1.5em; }
+                .nfoPage .nfoSection { margin: 0 0 2.2em; }
+                .nfoPage .nfoSection > h3 { margin: 0 0 0.6em; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+                .nfoPage .listItem { display: flex; align-items: center; gap: 0.5em; padding: 0 0.5em; }
+                .nfoPage .listItemBodyText { white-space: normal; overflow-wrap: anywhere; }
+                .nfoPage .nfoRowActions { display: flex; flex-shrink: 0; }
+                .nfoPage .nfoPreview { padding: 0.2em 1em 1em 3.4em; }
+                .nfoPage .nfoPreview p { margin: 0.25em 0; }
+                .nfoPage .nfoForm { margin: 0 0 2em; padding: 1.2em 1.4em 0.4em; border-radius: 0.3em; }
+                .nfoPage .nfoForm > h3 { margin-top: 0; }
+                .nfoPage .nfoPathField { display: flex; gap: 0.5em; align-items: flex-end; flex-wrap: wrap; }
+                .nfoPage .nfoPathField .inputContainer { flex-grow: 1; min-width: 12em; margin-bottom: 0; }
+                .nfoPage .nfoPathField .emby-button { margin: 0 0 0.2em; }
+                .nfoPage .nfoPathField + .fieldDescription { margin-bottom: 1.6em; }
+                .nfoPage .nfoButtons { display: flex; gap: 0.6em; flex-wrap: wrap; margin: 0.5em 0 1.5em; }
+                .nfoPage .nfoButtons .emby-button { margin: 0; }
+                .nfoPage .nfoFieldGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0 1em; }
+                .nfoPage .nfoTagList { margin: 0.6em 0 0; }
+                .nfoPage .nfoTagList:empty { display: none; }
+                .nfoPage .nfoTagInput { position: relative; }
+                .nfoPage .nfoSuggestions { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; max-height: 14em; overflow-y: auto; margin: 0; box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.35); }
+                .nfoPage .nfoSuggestions .listItem { width: 100%; padding: 0.6em 1em; text-align: left; }
+                .nfoPage .nfoStatus { display: inline-flex; align-items: center; gap: 0.3em; font-size: 0.9em; font-weight: normal; }
+                .nfoPage .nfoStatus .material-icons { font-size: 1.2em; }
+                /* Jellyfin sizes .itemProgressBar only in the stylesheets it loads with
+                   item cards, which this page doesn't get; the theme still colours the
+                   foreground. */
+                .nfoPage .nfoBar { position: relative; height: 0.4em; margin-top: 0.4em; border-radius: 0.2em; overflow: hidden; background: rgba(128, 128, 128, 0.35); }
+                .nfoPage .nfoBar .itemProgressBarForeground { position: absolute; top: 0; bottom: 0; left: 0; }
+                .nfoPage .nfoRaw { width: 100%; min-height: 22em; font-family: monospace; font-size: 0.9em; white-space: pre; box-sizing: border-box; }
+                .nfoPage .infoBanner { margin: 0 0 1.2em; }
+                .nfoPage .nfoInline { margin: 0.6em 0; padding: 0.5em 0.8em; }
+                .nfoPage [hidden] { display: none !important; }
+
+                .nfoPage .nfoDialogBackdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
+                .nfoPage .nfoDialog { width: min(36em, 92vw); max-height: 85vh; display: flex; flex-direction: column; padding: 1.2em 1.4em; border-radius: 0.4em; box-sizing: border-box; }
+                .nfoPage .nfoDialog h3 { margin: 0 0 0.4em; }
+                .nfoPage .nfoBreadcrumb { font-family: monospace; overflow-wrap: anywhere; margin-bottom: 0.6em; }
+                .nfoPage .nfoBrowseList { overflow-y: auto; flex-grow: 1; margin: 0 0 0.8em; }
+                .nfoPage .nfoBrowseList .listItem { width: 100%; text-align: left; padding: 0.15em 0.6em; }
+
+                @media (max-width: 50em) {
+                    .nfoPage .nfoMenuButton { display: inline-flex; align-items: center; gap: 0.3em; }
+                    .nfoPage .nfoWrap { grid-template-columns: minmax(0, 1fr); gap: 0.5em; }
+                    .nfoPage .nfoSide { display: none; }
+                    .nfoPage.nfoMenuOpen .nfoSide { display: flex; margin-bottom: 1em; }
+                    .nfoPage .nfoPreview { padding-left: 1em; }
+                    .nfoPage [data-list] .listItemIcon { display: none; }
+                }
+            </style>
+
+            <div class="nfoTop">
+                <h2>NFO Manager</h2>
+                <button is="emby-button" type="button" class="raised nfoMenuButton" id="nfoMenuButton"
+                    aria-expanded="false" aria-controls="nfoSide">
+                    <span id="nfoMenuCurrent">Overview</span>
+                    <span class="material-icons expand_more" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <div class="nfoWrap">
+                <nav class="nfoSide" id="nfoSide" aria-label="NFO Manager areas">
+                    <button type="button" class="navMenuOption" data-area="overview"><span class="material-icons navMenuOptionIcon dashboard" aria-hidden="true"></span><span class="navMenuOptionText">Overview</span></button>
+                    <button type="button" class="navMenuOption" data-area="tags"><span class="material-icons navMenuOptionIcon sell" aria-hidden="true"></span><span class="navMenuOptionText">Tags</span></button>
+                    <button type="button" class="navMenuOption" data-area="enrichment"><span class="material-icons navMenuOptionIcon auto_awesome" aria-hidden="true"></span><span class="navMenuOptionText">Enrichment</span></button>
+                    <button type="button" class="navMenuOption" data-area="artwork"><span class="material-icons navMenuOptionIcon image" aria-hidden="true"></span><span class="navMenuOptionText">Artwork</span></button>
+                    <button type="button" class="navMenuOption" data-area="inspector"><span class="material-icons navMenuOptionIcon description" aria-hidden="true"></span><span class="navMenuOptionText">NFO inspector</span></button>
+                    <button type="button" class="navMenuOption" data-area="settings"><span class="material-icons navMenuOptionIcon settings" aria-hidden="true"></span><span class="navMenuOptionText">Settings</span></button>
+                    <button type="button" class="navMenuOption" data-area="about"><span class="material-icons navMenuOptionIcon info" aria-hidden="true"></span><span class="navMenuOptionText">About</span></button>
+                </nav>
+
+                <div class="nfoMain">
+
+                    <!-- Overview -->
+                    <section data-area-panel="overview">
+                        <div class="nfoAreaHeader"><h2>Overview</h2></div>
+                        <p class="fieldDescription nfoIntro" id="nfoOverviewSub"></p>
+                        <div class="nfoSection">
+                            <h3>Running now</h3>
+                            <div class="paperList" id="nfoRunning"></div>
+                        </div>
+                        <div class="nfoSection">
+                            <h3>Recent runs</h3>
+                            <div class="paperList" id="nfoRecent"></div>
+                        </div>
+                        <div class="nfoSection">
+                            <h3>New items</h3>
+                            <p class="fieldDescription" id="nfoNewItemsLine"></p>
+                        </div>
+                    </section>
+
+                    <!-- Tags, Enrichment, Artwork: a list of mappings and one form each -->
+                    <section data-area-panel="tags" hidden>
+                        <div class="nfoAreaHeader">
+                            <h2>Tags</h2>
+                            <button is="emby-button" type="button" class="raised button-submit" data-action="add" data-kind="tags">
+                                <span class="material-icons add" aria-hidden="true"></span><span>Add mapping</span>
+                            </button>
+                        </div>
+                        <p class="fieldDescription nfoIntro">Each mapping adds tags to everything in a folder, or takes them off. Tags are written to the NFO files too.</p>
+                        <div data-form="tags" class="nfoForm paperList" hidden>
+                            <h3 data-form-title>Add a tag mapping</h3>
+                            <div class="nfoPathField">
+                                <div class="inputContainer"><input is="emby-input" type="text" readonly data-field="folder" label="Folder" /></div>
+                                <button is="emby-button" type="button" class="raised" data-action="browse" data-kind="tags">Browse&hellip;</button>
+                            </div>
+                            <div class="fieldDescription">Everything in this folder and below it.</div>
+                            <div class="inputContainer">
+                                <div class="nfoTagInput">
+                                    <input is="emby-input" type="text" autocomplete="off" data-field="tag" label="Tags" />
+                                    <div class="paperList nfoSuggestions" data-suggestions hidden></div>
+                                </div>
+                                <div class="fieldDescription">Type a tag and press Enter. Tags already on the server are suggested.</div>
+                                <div class="paperList nfoTagList" data-chips></div>
+                            </div>
+                            <div class="selectContainer">
+                                <select is="emby-select" data-field="action" label="What it does">
+                                    <option value="Add">Add the tags</option>
+                                    <option value="Remove">Take the tags off</option>
+                                </select>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label><input type="checkbox" is="emby-checkbox" data-field="scheduled" /><span>Run on schedule</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Runs with Jellyfin's "Apply tags" schedule, and on new titles when Process new items is on.</div>
+                            </div>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="save" data-kind="tags">Save</button>
+                                <button is="emby-button" type="button" class="raised" data-action="cancel" data-kind="tags">Cancel</button>
+                                <button is="emby-button" type="button" class="raised" data-action="delete" data-kind="tags" data-edit-only>Remove mapping</button>
+                                <button is="emby-button" type="button" class="raised" data-action="delete-with-tags" data-kind="tags" data-edit-only>Remove mapping and its tags</button>
+                            </div>
+                        </div>
+                        <div class="paperList" data-list="tags"></div>
+                    </section>
+
+                    <section data-area-panel="enrichment" hidden>
+                        <div class="nfoAreaHeader">
+                            <h2>Enrichment</h2>
+                            <div class="nfoAreaButtons">
+                                <button is="emby-button" type="button" class="raised" data-action="one" data-kind="enrichment">
+                                    <span class="material-icons play_arrow" aria-hidden="true"></span><span>One title</span>
+                                </button>
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="add" data-kind="enrichment">
+                                    <span class="material-icons add" aria-hidden="true"></span><span>Add mapping</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="fieldDescription nfoIntro">Each mapping fills in missing details from TMDB, or replaces them. Only movies and shows with an NFO file are changed.</p>
+                        <div class="infoBanner nfoInline" data-needs-key hidden>Set a TMDB key in Settings first.</div>
+                        <div data-form="enrichment" class="nfoForm paperList" hidden>
+                            <h3 data-form-title>Add an enrichment mapping</h3>
+                            <div class="nfoPathField">
+                                <div class="inputContainer"><input is="emby-input" type="text" readonly data-field="folder" label="Folder" /></div>
+                                <button is="emby-button" type="button" class="raised" data-action="browse" data-kind="enrichment">Browse&hellip;</button>
+                            </div>
+                            <div class="fieldDescription" data-folder-help>Everything in this folder and below it.</div>
+                            <h4>Details</h4>
+                            <div class="nfoFieldGrid" data-fields="enrichment"></div>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label><input type="checkbox" is="emby-checkbox" data-field="overwrite" /><span>Replace details that are already there</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Only where TMDB's differ. Off: only empty details are filled in.</div>
+                            </div>
+                            <div class="checkboxContainer checkboxContainer-withDescription" data-mapping-only>
+                                <label><input type="checkbox" is="emby-checkbox" data-field="scheduled" /><span>Run on schedule</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Runs with Jellyfin's "Apply enrichment" schedule, and on new titles when Process new items is on. A scheduled run skips titles whose NFO hasn't changed since their last run; each is looked up again after 30 days.</div>
+                            </div>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="save" data-kind="enrichment">Save</button>
+                                <button is="emby-button" type="button" class="raised" data-action="cancel" data-kind="enrichment">Cancel</button>
+                                <button is="emby-button" type="button" class="raised" data-action="delete" data-kind="enrichment" data-edit-only>Remove mapping</button>
+                            </div>
+                            <div class="nfoOneResult" data-one-result role="status" hidden></div>
+                        </div>
+                        <div class="paperList" data-list="enrichment"></div>
+                    </section>
+
+                    <section data-area-panel="artwork" hidden>
+                        <div class="nfoAreaHeader">
+                            <h2>Artwork</h2>
+                            <div class="nfoAreaButtons">
+                                <button is="emby-button" type="button" class="raised" data-action="one" data-kind="artwork">
+                                    <span class="material-icons play_arrow" aria-hidden="true"></span><span>One title</span>
+                                </button>
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="add" data-kind="artwork">
+                                    <span class="material-icons add" aria-hidden="true"></span><span>Add mapping</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="fieldDescription nfoIntro">Each mapping can fetch artwork from TMDB, then shrinks every picture in each title's folder that is over its size. Only movies, shows, seasons and episodes are changed; home videos and photos libraries are left alone. There is no undo.</p>
+                        <div data-form="artwork" class="nfoForm paperList" hidden>
+                            <h3 data-form-title>Add an artwork mapping</h3>
+                            <div class="nfoPathField">
+                                <div class="inputContainer"><input is="emby-input" type="text" readonly data-field="folder" label="Folder" /></div>
+                                <button is="emby-button" type="button" class="raised" data-action="browse" data-kind="artwork">Browse&hellip;</button>
+                            </div>
+                            <div class="fieldDescription" data-folder-help>Everything in this folder and below it.</div>
+                            <div class="inputContainer">
+                                <input is="emby-input" type="number" min="1" data-field="posterKb" label="Poster size (KB)" />
+                                <div class="fieldDescription">Posters and other tall pictures. Never made narrower than 1000 px.</div>
+                            </div>
+                            <div class="inputContainer">
+                                <input is="emby-input" type="number" min="1" data-field="fanartKb" label="Fanart size (KB)" />
+                                <div class="fieldDescription">Fanart, backgrounds, episode pictures and other wide ones. Never made narrower than 1920 px.</div>
+                            </div>
+                            <p class="fieldDescription">A picture that can't get under its size that way is left as it is.</p>
+                            <h4>Fetch from TMDB first</h4>
+                            <div class="nfoFieldGrid" data-fields="artwork"></div>
+                            <p class="fieldDescription">A fetched picture replaces the one that is there.</p>
+                            <div class="checkboxContainer checkboxContainer-withDescription" data-mapping-only>
+                                <label><input type="checkbox" is="emby-checkbox" data-field="scheduled" /><span>Run on schedule</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Runs with Jellyfin's "Apply artwork" schedule, and on new titles when Process new items is on. A scheduled run fetches again only for titles not fetched in the last 30 days.</div>
+                            </div>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="save" data-kind="artwork">Save</button>
+                                <button is="emby-button" type="button" class="raised" data-action="cancel" data-kind="artwork">Cancel</button>
+                                <button is="emby-button" type="button" class="raised" data-action="delete" data-kind="artwork" data-edit-only>Remove mapping</button>
+                            </div>
+                            <div class="nfoOneResult" data-one-result role="status" hidden></div>
+                        </div>
+                        <div class="paperList" data-list="artwork"></div>
+                    </section>
+
+                    <!-- NFO inspector -->
+                    <section data-area-panel="inspector" hidden>
+                        <div class="nfoAreaHeader"><h2>NFO inspector</h2></div>
+                        <p class="fieldDescription nfoIntro">Read or edit one NFO file.</p>
+                        <div class="nfoPathField">
+                            <div class="inputContainer"><input is="emby-input" type="text" readonly id="nfoInspectPath" label="Title" /></div>
+                            <button is="emby-button" type="button" class="raised" data-action="browse" data-kind="inspector">Browse&hellip;</button>
+                            <button is="emby-button" type="button" class="raised button-submit" data-action="read-nfo">Read</button>
+                        </div>
+                        <div class="fieldDescription">A movie's or show's folder, or an episode's video file.</div>
+                        <p class="infoBanner nfoInline" id="nfoInspectMessage" role="status" hidden></p>
+                        <div id="nfoEditor" hidden>
+                            <h3 id="nfoEditorTitle"></h3>
+                            <textarea is="emby-textarea" class="nfoRaw" id="nfoRaw" spellcheck="false" aria-labelledby="nfoEditorTitle"></textarea>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="save-nfo" id="nfoSaveButton">Save</button>
+                            </div>
+                            <div class="fieldDescription">Checked as XML first; if it isn't valid, the reason shows here and nothing is written.</div>
+                        </div>
+                    </section>
+
+                    <!-- Settings -->
+                    <section data-area-panel="settings" hidden>
+                        <div class="nfoAreaHeader"><h2>Settings</h2></div>
+                        <p class="fieldDescription nfoIntro">For the plugin itself.</p>
+
+                        <div class="nfoSection">
+                            <h3>TMDB <span class="nfoStatus" id="nfoKeyStatus" role="status"></span></h3>
+                            <div class="inputContainer">
+                                <input is="emby-input" type="password" autocomplete="off" id="nfoTmdbKey" label="API key" />
+                                <div class="fieldDescription">Used by Enrichment and Artwork. A free key from themoviedb.org.</div>
+                            </div>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="save-key">Save key</button>
+                                <button is="emby-button" type="button" class="raised" data-action="test-key">Test key</button>
+                                <button is="emby-button" type="button" class="raised" data-action="clear-key" id="nfoClearKey" hidden>Clear key</button>
+                            </div>
+                        </div>
+
+                        <div class="nfoSection">
+                            <h3>New items</h3>
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label><input type="checkbox" is="emby-checkbox" id="nfoNewItemsOn" /><span>Process new items automatically</span></label>
+                                <div class="fieldDescription checkboxFieldDescription">Mappings set to run on schedule also run on each new title, one at a time.</div>
+                            </div>
+                            <div class="inputContainer">
+                                <input is="emby-input" type="number" min="0" id="nfoNewItemsDelay" label="Wait before processing (seconds)" />
+                                <div class="fieldDescription">Gives Jellyfin time to read the new title first.</div>
+                            </div>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-submit" data-action="save-new-items">Save</button>
+                            </div>
+                        </div>
+
+                        <div class="nfoSection">
+                            <h3>Danger zone</h3>
+                            <div class="selectContainer">
+                                <select is="emby-select" id="nfoPurgeTag" label="Remove a tag everywhere"></select>
+                                <div class="fieldDescription">From every title on the server and its NFO file. Mappings are not changed. Asks first.</div>
+                            </div>
+                            <div class="nfoButtons">
+                                <button is="emby-button" type="button" class="raised button-delete" id="nfoPurgeButton" data-action="purge-tag" disabled>Remove this tag everywhere&hellip;</button>
+                            </div>
+                            <p class="fieldDescription" id="nfoLastPurge"></p>
+                        </div>
+                    </section>
+
+                    <!-- About -->
+                    <section data-area-panel="about" hidden>
+                        <div class="nfoAreaHeader"><h2>About</h2></div>
+                        <p class="fieldDescription nfoIntro" id="nfoAboutVersion">Scrunchee NFO Manager</p>
+                        <p>Scrunchee NFO Manager keeps a library's NFO files complete and correct. It tags titles by folder, fills in missing details and artwork from TMDB and shrinks oversized pictures, writing each change to the NFO files as well as to Jellyfin. It is a companion to the Scrunchee app and works without it, with any Jellyfin app.</p>
+                        <div class="nfoSection">
+                            <h3>What it does</h3>
+                            <div class="paperList">
+                                <div class="listItem listItem-border"><span class="material-icons listItemIcon listItemIcon-transparent sell" aria-hidden="true"></span><div class="listItemBody"><div class="listItemBodyText"><b>Tags</b>: add or take off tags on every title in a folder, in Jellyfin and in each NFO file.</div></div></div>
+                                <div class="listItem listItem-border"><span class="material-icons listItemIcon listItemIcon-transparent auto_awesome" aria-hidden="true"></span><div class="listItemBody"><div class="listItemBodyText"><b>Enrichment</b>: fill in missing details from TMDB, or replace them, in the server's language.</div></div></div>
+                                <div class="listItem listItem-border"><span class="material-icons listItemIcon listItemIcon-transparent image" aria-hidden="true"></span><div class="listItemBody"><div class="listItemBodyText"><b>Artwork</b>: fetch posters and fanart from TMDB and shrink pictures to the sizes you choose.</div></div></div>
+                                <div class="listItem listItem-border"><span class="material-icons listItemIcon listItemIcon-transparent description" aria-hidden="true"></span><div class="listItemBody"><div class="listItemBodyText"><b>NFO inspector</b>: read and edit any movie, show or episode NFO, checked before it is saved.</div></div></div>
+                                <div class="listItem listItem-border"><span class="material-icons listItemIcon listItemIcon-transparent schedule" aria-hidden="true"></span><div class="listItemBody"><div class="listItemBodyText"><b>Schedules and new titles</b>: run mappings on a Jellyfin schedule or as titles arrive, skipping what hasn't changed.</div></div></div>
+                                <div class="listItem listItem-border"><span class="material-icons listItemIcon listItemIcon-transparent dashboard" aria-hidden="true"></span><div class="listItemBody"><div class="listItemBodyText"><b>Overview</b>: follow running jobs, and see what each run did and how long it took.</div></div></div>
+                            </div>
+                        </div>
+                        <div class="nfoSection">
+                            <h3>Links</h3>
+                            <p>Source code, help and bug reports: <a is="emby-linkbutton" class="button-link" data-link="repo" href="https://github.com/migingermohawk/jf-scrunchee-nfo-manager" target="_blank" rel="noopener noreferrer">Scrunchee NFO Manager on GitHub</a></p>
+                            <p class="fieldDescription">Related: <a is="emby-linkbutton" class="button-link" data-link="sync" href="https://github.com/migingermohawk/jf-scrunchee-sync" target="_blank" rel="noopener noreferrer">Scrunchee Sync</a> · <a is="emby-linkbutton" class="button-link" data-link="app" href="https://github.com/migingermohawk/scrunchee" target="_blank" rel="noopener noreferrer">the Scrunchee app</a></p>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Folder picker -->
+            <div class="nfoDialogBackdrop" id="nfoBrowseDialog" hidden>
+                <div class="dialog nfoDialog" role="dialog" aria-modal="true" aria-labelledby="nfoBrowseTitle">
+                    <h3 id="nfoBrowseTitle">Choose a folder</h3>
+                    <div class="fieldDescription nfoBreadcrumb" id="nfoBrowsePath"></div>
+                    <div class="paperList nfoBrowseList" id="nfoBrowseList"></div>
+                    <p class="infoBanner nfoInline" id="nfoBrowseWarning" hidden></p>
+                    <div class="nfoButtons">
+                        <button is="emby-button" type="button" class="raised" data-action="browse-up">
+                            <span class="material-icons arrow_upward" aria-hidden="true"></span><span>Up</span>
+                        </button>
+                        <button is="emby-button" type="button" class="raised" data-action="browse-cancel">Cancel</button>
+                        <button is="emby-button" type="button" class="raised button-submit" data-action="browse-select" id="nfoBrowseSelect">Choose this folder</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
